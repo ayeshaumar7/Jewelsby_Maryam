@@ -1,9 +1,38 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shop | Jewels by Maryam</title><link rel="stylesheet" href="style.css"></head>
-<body><header><a class="brand" href="index.html"><b>m.</b> Jewels by Maryam</a>
-<nav><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="custom.html">Custom order</a><a href="cart.html">Cart (<span id="count">0</span>)</a></nav></header>
-<main><h1>Shop</h1><div class="chips"><button data-cat="All">All</button><button data-cat="Earrings">Earrings</button><button data-cat="Brooches">Brooches</button></div>
-<p class="note">Sample prices until confirmed.</p><div class="grid" data-list></div></main>
-<footer>Handmade beaded jewellery and brooches, Karachi<br><a href="https://instagram.com/jewelsby.maryam">@jewelsby.maryam</a></footer>
-<script src="app.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Shop | Jewels by Maryam</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html"><b>m.</b> Jewels by Maryam</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a class="active" href="shop.html">Shop</a>
+      <a href="custom.html">Custom</a>
+      <a href="admin.html">Owner</a>
+      <a href="cart.html">Cart (<span id="count">0</span>)</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1 style="text-align:center">The Collection</h1>
+    <div class="chips">
+      <button type="button" data-cat="All" class="active">All</button>
+      <button type="button" data-cat="Earrings">Earrings</button>
+      <button type="button" data-cat="Brooches">Brooches</button>
+    </div>
+    <p class="note" style="margin-bottom:24px">Sample prices until confirmed.</p>
+    <div class="grid" data-list></div>
+  </main>
+
+  <footer>
+    Handmade beaded jewellery and brooches, Karachi<br>
+    <a href="https://instagram.com/jewelsby.maryam" target="_blank" rel="noopener">@jewelsby.maryam</a>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
