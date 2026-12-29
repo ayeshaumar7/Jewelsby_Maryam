@@ -13,7 +13,6 @@
       <a href="index.html">Home</a>
       <a href="shop.html">Shop</a>
       <a href="custom.html">Custom</a>
-      <a href="admin.html">Owner</a>
       <a class="active" href="cart.html">Cart (<span id="count">0</span>)</a>
     </nav>
   </header>
@@ -28,9 +27,17 @@
     <div class="panel">
       <label class="field">Full Name<input id="name" type="text" placeholder="Your name"></label>
       <label class="field">Delivery Address<textarea id="address" rows="3" placeholder="House #, Street, Area, City"></textarea></label>
+      <label class="field">Payment Method
+        <select id="payment">
+          <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
+          <option value="Bank Transfer / IBFT">Bank Transfer / IBFT</option>
+          <option value="JazzCash / EasyPaisa">JazzCash / EasyPaisa</option>
+          <option value="Raast">Raast</option>
+        </select>
+      </label>
       <button type="button" class="btn" id="confirm" style="width:100%">Confirm Order on WhatsApp</button>
       <p id="msg" class="note" role="status" style="margin-top:12px"></p>
-      <p class="note">Payment and delivery charges are confirmed on WhatsApp.</p>
+      <p class="note">Payment details and delivery charges are confirmed on WhatsApp.</p>
     </div>
   </main>
 
