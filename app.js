@@ -27,12 +27,20 @@ const items = () => products.filter(p => cart[p.id]);
 const total = () => items().reduce((s, p) => s + p.price * cart[p.id], 0);
 const whatsapp = text => window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent(text)}`, "_blank");
 
-function showProducts(cat = "All") {
+let currentCat = "All";
+const control = id => cart[id]
+  ? `<div style="display:flex;justify-content:center;align-items:center;gap:14px">
+     <button data-less="${id}" aria-label="Remove one">−</button><b style="font-size:1.3rem">${cart[id]}</b>
+     <button data-add="${id}" aria-label="Add one">+</button></div>`
+  : `<button data-add="${id}">Add to cart</button>`;
+
+function showProducts(cat = currentCat) {
+  currentCat = cat;
   const box = $("[data-list]");
   if (!box) return;
   box.innerHTML = products.filter(p => cat === "All" || p.cat === cat).map(p =>
     `<article><img src="${IMG[p.id]}" alt="${p.name}"><h3>${p.name}</h3>
-     <p>Rs ${p.price}</p><button data-add="${p.id}">Add to cart</button></article>`).join("");
+     <p>Rs ${p.price}</p>${control(p.id)}</article>`).join("");
 }
 
 function showCart() {
@@ -48,9 +56,9 @@ function showCart() {
 document.addEventListener("click", e => {
   const { add, less, cat } = e.target.dataset;
   if (cat) showProducts(cat);
-  if (add) { cart[add] = (cart[add] || 0) + 1; if (!$("#cart")) e.target.textContent = "Added. Add another"; }
+  if (add) { cart[add] = (cart[add] || 0) + 1; }
   if (less && --cart[less] <= 0) delete cart[less];
-  if (add || less) { save(); showCart(); }
+  if (add || less) { save(); showCart(); showProducts(); }
 
   if (e.target.id === "confirm") {
     const name = $("#name").value.trim(), address = $("#address").value.trim();
