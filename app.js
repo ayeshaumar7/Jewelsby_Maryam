@@ -1,5 +1,5 @@
 // WhatsApp number (e.g. "923001234567")
-const PHONE = "";
+const PHONE = "03058487598";
 
 // Secret unlock code for Owner Panel
 const OWNER_PIN = "MARYAM";
