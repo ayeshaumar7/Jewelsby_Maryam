@@ -1,7 +1,7 @@
 // 1. Put the WhatsApp number here, like 923001234567
 const PHONE = "";
 
-// 2. Add new products here. Put the photo in the images folder.
+// 2. Add new products here. Put the photo next to this file.
 const products = [
   { id: "flower", name: "Flower drop earrings", cat: "Earrings", price: 800 },
   { id: "heart", name: "Crystal loop heart earrings", cat: "Earrings", price: 500 },
@@ -24,7 +24,7 @@ function showProducts(cat = "All") {
   const box = $("[data-list]");
   if (!box) return;
   box.innerHTML = products.filter(p => cat === "All" || p.cat === cat).map(p =>
-    `<article><img src="images/${p.id}.jpg" alt="${p.name}"><h3>${p.name}</h3>
+    `<article><img src="${p.id}.jpg" alt="${p.name}"><h3>${p.name}</h3>
      <p>Rs ${p.price}</p><button data-add="${p.id}">Add to cart</button></article>`).join("");
 }
 
