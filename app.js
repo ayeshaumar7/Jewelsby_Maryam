@@ -17,7 +17,7 @@ const IMG = {
 
 // 3. Real customer reviews only. Copy this example without the // to add one.
 const REVIEWS = [
-  // { name: "Customer name", stars: 5, text: "What she said" },
+  // { product: "heart", name: "Customer name", stars: 5, text: "What she said" },
 ];
 
 const photo = p => p.img || IMG[p.id];
@@ -48,7 +48,7 @@ function showProducts(cat = currentCat) {
   box.innerHTML = products.filter(p => (cat === "All" || p.cat === cat) &&
     `${p.name} ${p.cat}`.toLowerCase().includes(q)).map(p =>
     `<article><img src="${photo(p)}" alt="${p.name}"><h3>${p.name}</h3>
-     <p>Rs ${p.price}</p>${control(p.id)}</article>`).join("") || "<p>No items found.</p>";
+     <p>Rs ${p.price}</p>${control(p.id)}<br><button class="link" data-review="${p.id}">★ ${reviewsFor(p.id).length} reviews · Write one</button></article>`).join("") || "<p>No items found.</p>";
 }
 
 function showCart() {
@@ -105,25 +105,65 @@ document.addEventListener("pointermove", e => {
   card.style.transform = `perspective(700px) rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`;
 });
 
-// Search bar on the shop page
-if (location.pathname.endsWith("shop.html")) {
-  $(".chips").insertAdjacentHTML("beforebegin",
-    `<input id="search" type="search" placeholder="Search earrings, brooches..." aria-label="Search products" style="max-width:420px;margin:0 auto 16px">`);
-  $("#search").addEventListener("input", () => showProducts());
+// Smaller cards, pop-up, order bar and review box
+document.head.insertAdjacentHTML("beforeend", `<style>
+.grid{grid-template-columns:repeat(auto-fill,minmax(190px,220px));justify-content:center;gap:28px}
+article h3{font-size:1.35rem}
+#search{flex:1;min-width:160px;max-width:260px}
+.toast{position:fixed;top:16px;left:50%;translate:-50% 0;z-index:9;background:#5f6b2f;color:#fff;padding:10px 20px;border-radius:30px;display:none}
+.bar{position:fixed;right:16px;bottom:16px;z-index:5}
+dialog{width:min(380px,92vw);border:3px dashed #5f6b2f;border-radius:12px;background:#f7f3ea;color:#333a1c}
+article .link{font:inherit;font-size:.85rem;background:none;border:0;outline:0;box-shadow:none;color:#5f6b2f;text-decoration:underline}
+</style>`);
+document.body.insertAdjacentHTML("beforeend",
+  `<div class="toast" role="status"></div><a class="btn bar" href="cart.html" hidden></a><dialog></dialog>`);
+
+function toast(text) {
+  const t = $(".toast");
+  t.textContent = text; t.style.display = "block";
+  clearTimeout(t.timer); t.timer = setTimeout(() => t.style.display = "none", 1800);
+}
+function orderBar() {
+  const n = items().reduce((sum, p) => sum + cart[p.id], 0), bar = $(".bar");
+  bar.hidden = !n || !!$("#cart");
+  bar.textContent = `🛍 ${n} in cart · Rs ${total()} · Confirm order →`;
 }
 
-// Customer reviews on the home page
-if ($(".hero")) {
-  $("main").insertAdjacentHTML("beforeend",
-    `<h2>Customer reviews</h2>
-     ${REVIEWS.map(r => `<p>${"★".repeat(r.stars)}<br>“${r.text}” — ${r.name}</p>`).join("") || "<p style='text-align:center'>No reviews yet. Be the first!</p>"}
-     <label>Your name<input id="rname"></label><label>Your review<textarea id="rtext" rows="3"></textarea></label>
-     <button class="btn" id="rsend">Send review on WhatsApp</button><p id="rmsg" role="status"></p>`);
+// Search bar in the header
+$("header nav").insertAdjacentHTML("beforebegin",
+  `<input id="search" type="search" placeholder="Search..." aria-label="Search products">`);
+$("#search").value = new URLSearchParams(location.search).get("q") || "";
+$("#search").addEventListener("input", () => showProducts());
+$("#search").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !location.pathname.endsWith("shop.html"))
+    location.href = "shop.html?q=" + encodeURIComponent(e.target.value);
+});
+
+// Reviews for each product
+const safe = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const reviewsFor = id => REVIEWS.filter(r => r.product === id);
+function openReviews(id) {
+  const p = products.find(x => x.id === id), box = $("dialog");
+  box.innerHTML = `<h3>${p.name}</h3>
+    ${reviewsFor(id).map(r => `<p>${"★".repeat(r.stars)}<br>${safe(r.text)} (${safe(r.name)})</p>`).join("") || "<p>No reviews yet.</p>"}
+    <input id="rname" placeholder="Your name" aria-label="Your name">
+    <select id="rstars" aria-label="Stars"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select> stars
+    <textarea id="rtext" rows="3" placeholder="Your review" aria-label="Your review"></textarea>
+    <p id="rmsg" role="status"></p><button id="rsend">Send review</button><button id="rclose">Close</button>`;
+  $("#rclose").onclick = () => box.close();
   $("#rsend").onclick = () => {
     const name = $("#rname").value.trim(), text = $("#rtext").value.trim();
-    if (!name || !text) return $("#rmsg").textContent = "Write your name and review first.";
-    whatsapp(`New review from ${name}:\n${text}`);
+    if (!name || !text) return $("#rmsg").textContent = "Write your name and review.";
+    whatsapp(`New review for ${p.name} (${p.id})\nStars: ${$("#rstars").value}\nName: ${name}\n${text}`);
+    box.close(); toast("Send it on WhatsApp. It appears after approval.");
   };
+  box.showModal();
 }
+document.addEventListener("click", e => {
+  const { review, add } = e.target.dataset;
+  if (review) openReviews(review);
+  if (add) toast("✓ Added to cart");
+  orderBar();
+});
 
-showProducts(); showCart(); save();
+showProducts(); showCart(); save(); orderBar();
